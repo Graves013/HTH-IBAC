@@ -234,7 +234,7 @@ export function renderMenu(
     if (!notifyMapState) return
     try {
       notifyMapState({
-        available: hasMapPoints(lastTeamState?.map),
+        available: Boolean(lastTeamState),
         teamState: lastTeamState,
         openMap,
       })

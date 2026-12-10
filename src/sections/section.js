@@ -330,7 +330,7 @@ function mountSectionData(root, params, renderPayload) {
       titles,
     })
     try {
-      shell.header.setMapVisible?.(hasMapPoints(map), openMap)
+      shell.header.setMapVisible?.(Boolean(payload && !payload.error), openMap)
     } catch { /* header without the RF10 slot stays map-less */ }
     return map
   }
