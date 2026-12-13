@@ -18,7 +18,11 @@ const DEFAULT_COLUMNS = [
   {
     heading: 'The club',
     links: [
-      { label: 'IBAC — Astronomy Club', href: '#about' },
+      {
+        label: 'IBAC — Astronomy Club',
+        href: 'https://sites.google.com/view/astronomyiiserb/home',
+        attrs: { target: '_blank', rel: 'noopener noreferrer' },
+      },
       { label: 'IISER Bhopal', href: '#' },
       { label: 'Join the hunt', href: '#register' },
     ],

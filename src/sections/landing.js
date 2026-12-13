@@ -724,7 +724,11 @@ export function renderLanding(root, options = {}) {
       {
         heading: 'The club',
         links: [
-          { label: 'IBAC — Astronomy Club', href: '#how' },
+          {
+            label: 'IBAC — Astronomy Club',
+            href: 'https://sites.google.com/view/astronomyiiserb/home',
+            attrs: { target: '_blank', rel: 'noopener noreferrer' },
+          },
           { label: 'Join the hunt', href: '#team-access' },
         ],
       },
