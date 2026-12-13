@@ -93,7 +93,8 @@ The service-role key never leaves the Edge Functions.
 
 ### game_config
 - `key text pk`, `value jsonb`, `updated_at`
-- Keys: `join_code_hash` (bcrypt), `event_name`, `registration_open` (bool),
+- Keys: `join_code_hash` (bcrypt of the canonical uppercase code; codes
+  compare case-insensitively), `event_name`, `registration_open` (bool),
   `map_image_url`, `map_width`, `map_height`.
 
 ### progress
@@ -174,7 +175,7 @@ Content CRUD uses direct table access under admin RLS policies.
 
 | Signature | Purpose |
 |---|---|
-| `validate_join_code(p_code text) returns boolean` | Compare with the bcrypt hash |
+| `validate_join_code(p_code text) returns boolean` | Compare with the bcrypt hash (trimmed, case-insensitive) |
 | `provision_team(p_user_id uuid, p_username citext, p_display_name text) returns void` | Create team row and unlock section 1 |
 
 ## 6. Server-side rules

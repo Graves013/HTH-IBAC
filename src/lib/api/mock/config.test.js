@@ -113,6 +113,10 @@ describe('mock game config (T21)', () => {
     await expect(registerAttempt({ joinCode: NEW_CODE })).resolves.toMatchObject({
       user: { username: 'probe-2' },
     })
+    // Case-insensitive: the same rotated code typed lowercase also registers.
+    await expect(registerAttempt({ joinCode: NEW_CODE.toLowerCase() })).resolves.toMatchObject({
+      user: { username: 'probe-3' },
+    })
 
     const config = await mockAdmin.getConfig()
     expect(JSON.stringify(config)).not.toContain(NEW_CODE)

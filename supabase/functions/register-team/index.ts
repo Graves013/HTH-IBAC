@@ -117,7 +117,11 @@ function parseRegistration(body: unknown): RegistrationInput | null {
   }
 
   return {
-    joinCode: record.join_code.trim(),
+    // Join codes compare case-insensitively: canonical form is trimmed
+    // uppercase (same fold as the client adapter, the mock, and
+    // `validate_join_code`/`admin_rotate_join_code` in SQL), so `hth2027`
+    // and `HTH2027` are the same code.
+    joinCode: record.join_code.trim().toUpperCase(),
     // Usernames are stored lowercase; citext keeps the column unique
     // case-insensitively as well.
     username: record.username.trim().toLowerCase(),

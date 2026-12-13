@@ -273,7 +273,11 @@ export function isMockRegistrationOpen() {
 }
 
 export function validateMockJoinCode(code) {
-  return String(code ?? '').trim() === mockJoinCode
+  // Case-insensitive like SQL `validate_join_code`: fold both sides to
+  // uppercase so `hth2027`, `Hth2027` and `HTH2027` are the same code.
+  return (
+    String(code ?? '').trim().toUpperCase() === String(mockJoinCode).trim().toUpperCase()
+  )
 }
 
 /** Restore just the config store (called from `resetMockContent`/`resetMockAuth`). */
@@ -337,7 +341,8 @@ export function rotateMockJoinCode(code) {
       'validation',
     )
   }
-  mockJoinCode = trimmed
+  // Canonical uppercase form, mirroring `admin_rotate_join_code`.
+  mockJoinCode = trimmed.toUpperCase()
   return { ok: true }
 }
 

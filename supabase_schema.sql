@@ -398,6 +398,11 @@ having public.is_admin();
 -- Bcrypt-compare a submitted join code with game_config.join_code_hash.
 -- Returns false (never an error) when the code is null or config is missing.
 -- The plain code is never stored, returned or logged.
+-- Comparison is case-insensitive: codes are hand-typed on phones, so the
+-- canonical form is trimmed uppercase (admin_rotate_join_code stores the
+-- hash of that form; the seeded HTH2027 hash is already uppercase). The
+-- exact-case compare is kept as a fallback so hashes stored before this
+-- normalization (any case) still validate.
 create or replace function public.validate_join_code(p_code text)
 returns boolean
 language sql
@@ -407,7 +412,8 @@ set search_path = public, extensions
 as $$
   select coalesce(
     (
-      select crypt(p_code, value #>> '{}') = value #>> '{}'
+      select crypt(upper(btrim(p_code)), value #>> '{}') = value #>> '{}'
+        or crypt(btrim(p_code), value #>> '{}') = value #>> '{}'
       from public.game_config
       where key = 'join_code_hash'
     ),
@@ -1929,7 +1935,9 @@ declare
 begin
   v_admin_id := public.require_admin();
 
-  v_code := btrim(coalesce(p_code, ''));
+  -- Canonical uppercase form: join codes compare case-insensitively
+  -- (see validate_join_code), whatever case the admin typed here.
+  v_code := upper(btrim(coalesce(p_code, '')));
   if length(v_code) < 6 or length(v_code) > 128 then
     raise exception 'admin_rotate_join_code: code must be 6-128 characters';
   end if;

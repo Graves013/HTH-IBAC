@@ -46,6 +46,17 @@ describe('mock auth adapter', () => {
     ).resolves.toMatchObject({ user: { username: 'lyra' } })
   })
 
+  it('accepts the join code in any case (codes compare case-insensitively)', async () => {
+    const session = await mockAuth.register({
+      joinCode: 'hth2027',
+      teamName: 'Team Lyra',
+      username: 'lyra-lower',
+      password: 'password-1',
+    })
+
+    expect(session.user.username).toBe('lyra-lower')
+  })
+
   it('rejects a wrong join code, a duplicate username and a short password', async () => {
     const attempt = (overrides) =>
       mockAuth.register({

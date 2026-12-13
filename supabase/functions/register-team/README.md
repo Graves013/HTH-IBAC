@@ -25,7 +25,7 @@ so the client can restore it with `supabase.auth.setSession(session)`.
 
 | Field | Rule |
 |---|---|
-| `join_code` | Non-empty, max 128 chars, bcrypt-compared with `game_config.join_code_hash` |
+| `join_code` | Non-empty, max 128 chars, bcrypt-compared with `game_config.join_code_hash`. Case-insensitive: trimmed and uppercased before comparing (canonical form), matching the client adapter, the mock, and `validate_join_code` in SQL — `hth2027` registers like `HTH2027` |
 | `username` | 3-32 chars, `[a-z0-9_-]`, trimmed and stored lowercase |
 | `display_name` | 2-40 chars after trimming |
 | `password` | At least 8 chars |

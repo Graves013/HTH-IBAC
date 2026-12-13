@@ -115,7 +115,11 @@ describe('v3 hostile join code and registration gate (SPEC 4.1)', () => {
     await expect(registerAttempt({ joinCode: `  ${MOCK_JOIN_CODE}\n\t` })).resolves.toBeTruthy()
     await mockAuth.logout()
     await expect(registerAttempt({ joinCode: ` ${MOCK_JOIN_CODE}X ` })).rejects.toThrow()
-    await expect(registerAttempt({ joinCode: MOCK_JOIN_CODE.toLowerCase() })).rejects.toThrow()
+    // Join codes compare case-insensitively (canonical uppercase), so the
+    // lowercase form of the correct code registers too.
+    await expect(
+      registerAttempt({ joinCode: MOCK_JOIN_CODE.toLowerCase() }),
+    ).resolves.toBeTruthy()
   })
 
   it('registration closed in the mock store blocks register, reopening restores it', async () => {

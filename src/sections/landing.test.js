@@ -479,7 +479,8 @@ describe('landing auth panel (RF05)', () => {
     openLoginDialog()
     document.querySelector('[data-auth-action="register"]').click()
     const registerForm = document.querySelector('#register-form')
-    setFieldValue(registerForm, 'joinCode', ' HTH2027 ')
+    // Lowercase typed code: comparison is case-insensitive (folds to upper).
+    setFieldValue(registerForm, 'joinCode', ' hth2027 ')
     setFieldValue(registerForm, 'teamName', ' Team Lyra ')
     setFieldValue(registerForm, 'username', 'Lyra')
     setFieldValue(registerForm, 'password', 'password-1')

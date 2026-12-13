@@ -398,6 +398,9 @@ export function renderLanding(root, options = {}) {
     label: 'Join code',
     autocomplete: 'off',
     required: true,
+    // Hand-typed code on phones: no autocapitalization/autocorrect fighting
+    // the value (comparison is case-insensitive; see normalizeJoinCode).
+    attrs: { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' },
   })
   const registerTeamName = createInput({
     id: 'register-team-name',
@@ -568,7 +571,8 @@ export function renderLanding(root, options = {}) {
     event.preventDefault()
     if (registerBusy || panelDisposed) return
 
-    const joinCode = String(registerJoinCode.input.value ?? '').trim()
+    // Join codes compare case-insensitively (canonical uppercase form).
+    const joinCode = String(registerJoinCode.input.value ?? '').trim().toUpperCase()
     const teamName = String(registerTeamName.input.value ?? '').trim()
     const username = String(registerUsername.input.value ?? '').trim().toLowerCase()
     const password = String(registerPassword.input.value ?? '')

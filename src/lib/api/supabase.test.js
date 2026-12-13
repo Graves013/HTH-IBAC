@@ -129,7 +129,8 @@ describe('supabase auth adapter', () => {
     client.auth.setSession.mockResolvedValue({ data: { session: rawSession }, error: null })
 
     const session = await supabaseAuth.register({
-      joinCode: ' HTH2027 ',
+      // Join codes are case-insensitive: any typed case folds to uppercase.
+      joinCode: ' hTh2027 ',
       teamName: ' Team Andromeda ',
       username: ' Demo-Andromeda ',
       password: 'password-1',
@@ -2007,7 +2008,7 @@ describe('supabase admin game config + join code (T21)', () => {
   it('rotates via admin_rotate_join_code, trims, and never returns the code', async () => {
     client.rpc.mockResolvedValue({ data: null, error: null })
 
-    const result = await supabaseAdmin.rotateJoinCode('  BRANDNEWCODE  ')
+    const result = await supabaseAdmin.rotateJoinCode('  brandnewcode  ')
     expect(result).toEqual({ ok: true })
     expect(JSON.stringify(result)).not.toContain('BRANDNEWCODE')
     expect(client.rpc).toHaveBeenCalledWith('admin_rotate_join_code', { p_code: 'BRANDNEWCODE' })

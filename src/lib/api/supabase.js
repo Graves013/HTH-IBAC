@@ -28,6 +28,20 @@ export function toSyntheticEmail(username) {
 }
 
 /**
+ * Canonical join-code form. Codes are typed by hand on phones and shared
+ * verbally, so comparison is case-insensitive: every layer (this adapter,
+ * the register-team Edge Function, `validate_join_code` and the mock) folds
+ * to trimmed uppercase before the bcrypt compare. The stored hash is of the
+ * uppercase form (`admin_rotate_join_code` normalizes too), which keeps the
+ * seeded `HTH2027` hash valid unchanged.
+ * @param {string} code
+ * @returns {string}
+ */
+export function normalizeJoinCode(code) {
+  return String(code ?? '').trim().toUpperCase()
+}
+
+/**
  * Reduce a Supabase session to what the UI needs. Tokens stay in the Supabase
  * client's own persistence; screens get the identity only.
  * @param {object|null} session
@@ -65,7 +79,7 @@ export const supabaseAuth = {
     const client = getSupabaseClient()
     const { data, error } = await client.functions.invoke('register-team', {
       body: {
-        join_code: String(joinCode ?? '').trim(),
+        join_code: normalizeJoinCode(joinCode),
         username: String(username ?? '').trim().toLowerCase(),
         display_name: String(teamName ?? '').trim(),
         password,
@@ -1565,7 +1579,7 @@ export const supabaseAdmin = {
     }
     await callRpc(
       'admin_rotate_join_code',
-      { p_code: trimmed },
+      { p_code: normalizeJoinCode(trimmed) },
       ADMIN_ERRORS.rotateJoinCode,
     )
     return { ok: true }

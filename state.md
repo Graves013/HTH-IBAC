@@ -3,9 +3,9 @@
 Read this first. Then `AGENTS.md`, then the active ticket in `specs/IMPLEMENTATION_PLAN.md`.
 This file is the handoff between chat sessions: keep it current, keep it short.
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 Active ticket: none - implementation complete; live Supabase/Vercel verification pending (operator)
-Phase: Complete (mock + PGlite verified). 654 tests passing; V1-V4 independent verification done, defects fixed
+Phase: Complete (mock + PGlite verified). 655 tests passing; V1-V4 independent verification done, defects fixed
 
 ## How to use this file
 
@@ -63,11 +63,12 @@ Statuses: `TODO` | `IN PROGRESS` | `BLOCKED` | `REVIEW` | `DONE`
 
 - NOTHING live-verified: no Supabase/Vercel project exists. All [supabase] acceptance criteria rest on PGlite (stubbed auth/storage), mocked-client adapter tests, mock-mode Brave drives, and static Edge Function review. Operator must execute README.md T23 checklist + re-run scripts A-D live (T24).
 - Pre-event operator actions: rotate join code off seed `HTH2027`, replace placeholder content + campus map, set ADMIN_ACCESS_KEY (16+ chars) + ALLOWED_ORIGINS, decide platform rate-limiting for auth Edge Functions (V4 medium), pg_dump backup.
+- Registration case-fix deploy tail: frontend normalization works against the currently deployed Edge Function/SQL (seed hash is uppercase), but operator should still re-apply `validate_join_code` + `admin_rotate_join_code` from the updated `supabase_schema.sql` and redeploy `register-team` (`supabase functions deploy register-team`) for server-side parity, and delete the 2026-12-14 probe teams listed in Session handoff.
 - Known residuals (non-blocking): story/media/answers hard-delete in editor (no is_active in model; SQL FK protects progress), media delete orphans storage object, no CSP yet (Report-Only first), V2 cosmetic items (hero <=768 composition improved; Geist hero trio is user-directed).
 
 ## Session handoff
 
-- Last session: 2026-12-12 - header map button made obvious: icon-only button replaced with labelled MAP button (icon+word, secondary/nav, aria-label `Open campus map`); verified `npm test` 654 passed, `npm run build` pass, Brave mock screenshots at 360px + 1280px (`/tmp/opencode/map-{360,1280}.png`). Prior: 2026-12-10 full frontend redo (RF01-RF17, T19-T24) + V1-V4 defects fixed.
+- Last session: 2026-12-14 - fixed registration failing with the generic error when the join code was typed in a different case than stored (e.g. `hth2027` vs seeded `HTH2027`): join codes now compare case-insensitively (canonical trimmed uppercase) in the Supabase adapter, landing submit, mock, `register-team` Edge Function, and SQL (`validate_join_code` folds case with an exact-case fallback for pre-normalization hashes; `admin_rotate_join_code` stores the uppercase form). Verified live before the fix: exact-case registration succeeded end-to-end (curl, Node adapter, headless Brave UI) while lowercase failed generically; after the fix `npm test` 655 passed, `npm run build` pass, and the extracted SQL functions pass 10/10 checks on PGlite. NOTE: diagnosis created three probe teams on the live DB (`probe_diag_2026`, `probe_diag2_2026`, `probe_browser_2026`) - operator should delete them. Prior: 2026-12-12 header map button made obvious (labelled MAP button).
 - Verified: npm test 649 passed (4 consecutive full runs); prod+mock builds pass; all PGlite harnesses pass (apply 34, t04 28, t06 117, t08 144, t11 47, t13 94, t18 115); prod dist grep clean (no demo creds/answers/secrets); Brave drives of scripts A-D + spot checks pass. Evidence: /tmp/opencode/{t24-shots,t22-shots,rf02-shots,v2-shots}, /tmp/opencode/pgtest harnesses (local only, not in repo).
 - Next action: OPERATOR provisions Supabase + Vercel per README.md, runs live verification (supabase/README ss1-4, Edge curl smokes, scripts A-D live), rotates join code + admin key, enters real content. Then mark T04/T12/T13/T18/T23/T24 DONE.
 - Gotchas:
@@ -92,3 +93,4 @@ Statuses: `TODO` | `IN PROGRESS` | `BLOCKED` | `REVIEW` | `DONE`
 | 2026-12-10 | V1-V4 independent verification: heartbeat wiring, V3 adversarial defect fixes (empty-normalizing answers/aliases, broad combining-mark strip + Latin folds in JS and SQL, config/int type gates, mock session gating, map dedupe, emitter row filter) | Fresh agents found real defects the build agents missed; all fixed with parity tests (649 passing) |
 | 2026-12-10 | Implementation complete pending live verification | All T00-T24 built; remaining risk is entirely live-environment (Supabase/Vercel) behavior |
 | 2026-12-12 | Header map control is a labelled MAP button (icon + word), never icon-only | User found the icon-only map button easy to miss; contestants on phones must spot it at a glance beside theme/menu icons |
+| 2026-12-14 | Join codes compare case-insensitively (canonical trimmed uppercase at every layer; bcrypt hash stored of the uppercase form) | Registration failed generically for hand-typed codes in the wrong case (`hth2027` vs seeded `HTH2027`, phone autocapitalize variants); usernames were already case-folded, the code was the only case-sensitive hand-typed secret, with no field hint on failure |
