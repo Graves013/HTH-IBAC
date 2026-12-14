@@ -30,7 +30,7 @@ export const MOCK_SECTIONS = [
     slug: 'time-place-object',
     title: 'Time, Place, Object',
     intro_md:
-      'Three riddles point to a time, a place and an object. Submit each answer; an organizer will verify it.',
+      'Three riddles point to a time, a place and an object. Submit each answer - correct answers are checked instantly.',
     sort_order: 1,
     progression: 'open',
     is_active: true,
@@ -92,25 +92,25 @@ const S3_MAIN_IDS = {
 
 const S3_STOPS = {
   1: [
-    ['Stop 1: Betelgeuse', 'Find the red star name on the chart at the Library.', 18, 25, 'Library'],
-    ['Stop 2: Rigel', 'The blue-white star over the Student Union.', 24, 34, 'Student Union'],
-    ['Stop 3: Bellatrix', 'The warrior star by the Science Hall.', 30, 43, 'Science Hall'],
-    ['Stop 4: Saiph', 'A quiet star at the Fountain.', 36, 36, 'Fountain'],
-    ['Stop 5: Alnilam', 'The middle belt star, seen from the Observatory.', 42, 48, 'Observatory'],
+    ['Stop 1', 'Find the red star name on the chart at the Library.', 18, 25, 'Library'],
+    ['Stop 2', 'The blue-white star over the Student Union.', 24, 34, 'Student Union'],
+    ['Stop 3', 'The warrior star by the Science Hall.', 30, 43, 'Science Hall'],
+    ['Stop 4', 'A quiet star at the Fountain.', 36, 36, 'Fountain'],
+    ['Stop 5', 'The middle belt star, seen from the Observatory.', 42, 48, 'Observatory'],
   ],
   2: [
-    ['Stop 1: Schedar', 'The bright heart of the queen, by the Chapel.', 60, 20, 'Chapel'],
-    ['Stop 2: Caph', 'A hand of the queen, at the Gymnasium.', 64, 30, 'Gymnasium'],
-    ['Stop 3: Ruchbah', 'The knee of the queen, by the Greenhouse.', 68, 22, 'Greenhouse'],
-    ['Stop 4: Segin', 'The far hand, over the Parking Lot.', 72, 32, 'Parking Lot'],
-    ['Stop 5: Navi', 'The variable star, from the Clock Tower.', 76, 24, 'Clock Tower'],
+    ['Stop 1', 'The bright heart of the queen, by the Chapel.', 60, 20, 'Chapel'],
+    ['Stop 2', 'A hand of the queen, at the Gymnasium.', 64, 30, 'Gymnasium'],
+    ['Stop 3', 'The knee of the queen, by the Greenhouse.', 68, 22, 'Greenhouse'],
+    ['Stop 4', 'The far hand, over the Parking Lot.', 72, 32, 'Parking Lot'],
+    ['Stop 5', 'The variable star, from the Clock Tower.', 76, 24, 'Clock Tower'],
   ],
   3: [
-    ['Stop 1: Deneb', 'The tail of the swan, above the Dorms.', 55, 60, 'Dorms'],
-    ['Stop 2: Sadr', 'The breast of the swan, by the Dining Hall.', 60, 66, 'Dining Hall'],
-    ['Stop 3: Gienah', 'A wing tip, at the Lake.', 65, 72, 'Lake'],
-    ['Stop 4: Albireo', 'The golden beak, on the Bridge.', 70, 66, 'Bridge'],
-    ['Stop 5: Delta Cygni', 'The other wing, from the Planetarium.', 75, 60, 'Planetarium'],
+    ['Stop 1', 'The tail star, above the Dorms.', 55, 60, 'Dorms'],
+    ['Stop 2', 'The breast star, by the Dining Hall.', 60, 66, 'Dining Hall'],
+    ['Stop 3', 'A wing tip, at the Lake.', 65, 72, 'Lake'],
+    ['Stop 4', 'The golden beak, on the Bridge.', 70, 66, 'Bridge'],
+    ['Stop 5', 'The other wing, from the Planetarium.', 75, 60, 'Planetarium'],
   ],
 }
 
@@ -124,6 +124,7 @@ const s3Children = Object.entries(S3_STOPS).flatMap(([mainIndex, stops]) =>
       title,
       prompt_md: prompt,
       points: 20,
+      max_attempts: null,
       map_x: x,
       map_y: y,
       map_label: label,
@@ -141,8 +142,8 @@ export const MOCK_QUESTIONS = [
     prompt_md:
       'I am how long sunlight takes to reach Earth, to the nearest minute. How many minutes am I?',
     points: 100,
-    max_attempts: 2,
-    check_mode: 'admin',
+    max_attempts: null,
+    check_mode: 'auto',
     solution_meta: { time: '8 minutes', place: 'The Sun', object: 'Sunlight' },
   }),
   question({
@@ -153,8 +154,8 @@ export const MOCK_QUESTIONS = [
     prompt_md:
       'I am the place on campus where the telescopes are kept and the dome opens to the sky. Where am I?',
     points: 100,
-    max_attempts: 2,
-    check_mode: 'admin',
+    max_attempts: null,
+    check_mode: 'auto',
     has_pointing_task: true,
     pointing_bonus: 25,
     solution_meta: { time: 'Midnight', place: 'The Observatory', object: 'Telescope' },
@@ -167,8 +168,8 @@ export const MOCK_QUESTIONS = [
     prompt_md:
       'I am the object that finds north by day and the pole star by night. What am I?',
     points: 100,
-    max_attempts: 2,
-    check_mode: 'admin',
+    max_attempts: null,
+    check_mode: 'auto',
     solution_meta: { time: 'Dawn', place: 'The Quad', object: 'Compass' },
   }),
 
@@ -181,16 +182,14 @@ export const MOCK_QUESTIONS = [
     prompt_md:
       'The trail begins with the word for how a star seems to shift as Earth moves. What is it?',
     points: 50,
-    max_attempts: 2,
   }),
   question({
     id: 'b2000000-0000-4000-8000-000000000002',
     section_id: S2,
     sort_order: 2,
-    title: 'Hop 2: The Spectrum',
+    title: 'Hop 2: Splitting the Light',
     prompt_md: 'What do you call the band of colors split from starlight?',
     points: 50,
-    max_attempts: 2,
   }),
   question({
     id: 'b2000000-0000-4000-8000-000000000003',
@@ -205,10 +204,9 @@ export const MOCK_QUESTIONS = [
     id: 'b2000000-0000-4000-8000-000000000004',
     section_id: S2,
     sort_order: 4,
-    title: 'Hop 4: The Zenith',
+    title: 'Hop 4: Overhead',
     prompt_md: 'What is the point of the sky directly overhead called?',
     points: 50,
-    max_attempts: 2,
   }),
 
   // Section 3 - The Constellation Chase mains, then their stops.
@@ -216,10 +214,11 @@ export const MOCK_QUESTIONS = [
     id: S3_MAIN_IDS[1],
     section_id: S3,
     sort_order: 1,
-    title: 'The Hunter',
+    title: 'Constellation 1',
     prompt_md:
       'Five campus stops trace a famous winter constellation. Name it once all five are solved.',
     points: 150,
+    max_attempts: null,
     solution_meta: { constellation: 'Orion' },
   }),
   ...s3Children.filter((child) => child.parent_id === S3_MAIN_IDS[1]),
@@ -227,10 +226,11 @@ export const MOCK_QUESTIONS = [
     id: S3_MAIN_IDS[2],
     section_id: S3,
     sort_order: 2,
-    title: 'The Queen',
+    title: 'Constellation 2',
     prompt_md:
       'Five stops trace a zigzag queen in the northern sky. Name her constellation.',
     points: 150,
+    max_attempts: null,
     solution_meta: { constellation: 'Cassiopeia' },
   }),
   ...s3Children.filter((child) => child.parent_id === S3_MAIN_IDS[2]),
@@ -238,9 +238,10 @@ export const MOCK_QUESTIONS = [
     id: S3_MAIN_IDS[3],
     section_id: S3,
     sort_order: 3,
-    title: 'The Swan',
-    prompt_md: 'Five stops trace a swan flying down the Milky Way. Name it.',
+    title: 'Constellation 3',
+    prompt_md: 'Five stops trace a bird flying down the Milky Way. Name it.',
     points: 150,
+    max_attempts: null,
     solution_meta: { constellation: 'Cygnus' },
   }),
   ...s3Children.filter((child) => child.parent_id === S3_MAIN_IDS[3]),
@@ -291,7 +292,7 @@ export const MOCK_STORY_PAGES = [
     id: 'c3000000-0000-4000-8000-000000000001',
     question_id: S3_MAIN_IDS[1],
     sort_order: 1,
-    title: 'A Hunter in the Sky',
+    title: 'The First Shape',
     body_md:
       'Solve each stop in order. The map draws a line from one solved point to the next; when the shape is complete, name it.',
   },
@@ -299,7 +300,7 @@ export const MOCK_STORY_PAGES = [
     id: 'c3000000-0000-4000-8000-000000000002',
     question_id: S3_MAIN_IDS[2],
     sort_order: 1,
-    title: 'A Queen in the Sky',
+    title: 'The Second Shape',
     body_md:
       'Her chair is a zigzag of five bright stars. Follow the stops in order and watch the shape appear.',
   },
@@ -307,9 +308,9 @@ export const MOCK_STORY_PAGES = [
     id: 'c3000000-0000-4000-8000-000000000003',
     question_id: S3_MAIN_IDS[3],
     sort_order: 1,
-    title: 'A Swan in the Sky',
+    title: 'The Third Shape',
     body_md:
-      'A long neck, wide wings, and a tail star that is really two stars. Trace the stops to find the swan.',
+      'A long neck, wide wings, and a tail star that is really two stars. Trace the stops and name the shape.',
   },
 ]
 

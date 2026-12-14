@@ -41,7 +41,7 @@ insert into public.sections (id, slug, title, intro_md, sort_order, progression)
     'aa000000-0000-4000-8000-000000000001',
     'time-place-object',
     'Time, Place, Object',
-    'Three riddles point to a time, a place and an object. Submit each answer; an organizer will verify it.',
+    'Three riddles point to a time, a place and an object. Submit each answer - correct answers are checked instantly.',
     1,
     'open'
   ),
@@ -77,7 +77,7 @@ insert into public.questions (
     1,
     'The Long Exposure',
     'I am how long sunlight takes to reach Earth, to the nearest minute. How many minutes am I?',
-    100, 2, 'admin', true, false, 0,
+    100, null, 'auto', true, false, 0,
     '{"time": "8 minutes", "place": "The Sun", "object": "Sunlight"}'::jsonb
   ),
   (
@@ -86,7 +86,7 @@ insert into public.questions (
     2,
     'The Quiet Room',
     'I am the place on campus where the telescopes are kept and the dome opens to the sky. Where am I?',
-    100, 2, 'admin', true, true, 25,
+    100, null, 'auto', true, true, 25,
     '{"time": "Midnight", "place": "The Observatory", "object": "Telescope"}'::jsonb
   ),
   (
@@ -95,7 +95,7 @@ insert into public.questions (
     3,
     'The Brass Circle',
     'I am the object that finds north by day and the pole star by night. What am I?',
-    100, 2, 'admin', true, false, 0,
+    100, null, 'auto', true, false, 0,
     '{"time": "Dawn", "place": "The Quad", "object": "Compass"}'::jsonb
   )
 on conflict (id) do nothing;
@@ -124,15 +124,15 @@ insert into public.questions (
     1,
     'Hop 1: The First Thread',
     'The trail begins with the word for how a star seems to shift as Earth moves. What is it?',
-    50, 2, 'auto', true
+    50, null, 'auto', true
   ),
   (
     'b2000000-0000-4000-8000-000000000002',
     'aa000000-0000-4000-8000-000000000002',
     2,
-    'Hop 2: The Spectrum',
+    'Hop 2: Splitting the Light',
     'What do you call the band of colors split from starlight?',
-    50, 2, 'auto', true
+    50, null, 'auto', true
   ),
   (
     'b2000000-0000-4000-8000-000000000003',
@@ -146,9 +146,9 @@ insert into public.questions (
     'b2000000-0000-4000-8000-000000000004',
     'aa000000-0000-4000-8000-000000000002',
     4,
-    'Hop 4: The Zenith',
+    'Hop 4: Overhead',
     'What is the point of the sky directly overhead called?',
-    50, 2, 'auto', true
+    50, null, 'auto', true
   )
 on conflict (id) do nothing;
 
@@ -213,7 +213,7 @@ insert into public.questions (
     'b3000000-0000-4000-8000-000000000001',
     'aa000000-0000-4000-8000-000000000003',
     1,
-    'The Hunter',
+    'Constellation 1',
     'Five campus stops trace a famous winter constellation. Name it once all five are solved.',
     150, null, 'auto', true,
     '{"constellation": "Orion"}'::jsonb
@@ -222,7 +222,7 @@ insert into public.questions (
     'b3000000-0000-4000-8000-000000000002',
     'aa000000-0000-4000-8000-000000000003',
     2,
-    'The Queen',
+    'Constellation 2',
     'Five stops trace a zigzag queen in the northern sky. Name her constellation.',
     150, null, 'auto', true,
     '{"constellation": "Cassiopeia"}'::jsonb
@@ -231,8 +231,8 @@ insert into public.questions (
     'b3000000-0000-4000-8000-000000000003',
     'aa000000-0000-4000-8000-000000000003',
     3,
-    'The Swan',
-    'Five stops trace a swan flying down the Milky Way. Name it.',
+    'Constellation 3',
+    'Five stops trace a bird flying down the Milky Way. Name it.',
     150, null, 'auto', true,
     '{"constellation": "Cygnus"}'::jsonb
   )
@@ -251,22 +251,22 @@ insert into public.story_pages (id, question_id, sort_order, title, body_md) val
     'c3000000-0000-4000-8000-000000000001',
     'b3000000-0000-4000-8000-000000000001',
     1,
-    'A Hunter in the Sky',
+    'The First Shape',
     'Solve each stop in order. The map draws a line from one solved point to the next; when the shape is complete, name it.'
   ),
   (
     'c3000000-0000-4000-8000-000000000002',
     'b3000000-0000-4000-8000-000000000002',
     1,
-    'A Queen in the Sky',
+    'The Second Shape',
     'Her chair is a zigzag of five bright stars. Follow the stops in order and watch the shape appear.'
   ),
   (
     'c3000000-0000-4000-8000-000000000003',
     'b3000000-0000-4000-8000-000000000003',
     1,
-    'A Swan in the Sky',
-    'A long neck, wide wings, and a tail star that is really two stars. Trace the stops to find the swan.'
+    'The Third Shape',
+    'A long neck, wide wings, and a tail star that is really two stars. Trace the stops and name the shape.'
   )
 on conflict (id) do nothing;
 
@@ -275,11 +275,11 @@ insert into public.questions (
   id, section_id, parent_id, sort_order, title, prompt_md, points, max_attempts,
   check_mode, requires_answer, map_x, map_y, map_label
 ) values
-  ('b3010000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 1, 'Stop 1: Betelgeuse', 'Find the red star name on the chart at the Library.', 20, null, 'auto', true, 18.00, 25.00, 'Library'),
-  ('b3010000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 2, 'Stop 2: Rigel', 'The blue-white star over the Student Union.', 20, null, 'auto', true, 24.00, 34.00, 'Student Union'),
-  ('b3010000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 3, 'Stop 3: Bellatrix', 'The warrior star by the Science Hall.', 20, null, 'auto', true, 30.00, 43.00, 'Science Hall'),
-  ('b3010000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 4, 'Stop 4: Saiph', 'A quiet star at the Fountain.', 20, null, 'auto', true, 36.00, 36.00, 'Fountain'),
-  ('b3010000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 5, 'Stop 5: Alnilam', 'The middle belt star, seen from the Observatory.', 20, null, 'auto', true, 42.00, 48.00, 'Observatory')
+  ('b3010000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 1, 'Stop 1', 'Find the red star name on the chart at the Library.', 20, null, 'auto', true, 18.00, 25.00, 'Library'),
+  ('b3010000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 2, 'Stop 2', 'The blue-white star over the Student Union.', 20, null, 'auto', true, 24.00, 34.00, 'Student Union'),
+  ('b3010000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 3, 'Stop 3', 'The warrior star by the Science Hall.', 20, null, 'auto', true, 30.00, 43.00, 'Science Hall'),
+  ('b3010000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 4, 'Stop 4', 'A quiet star at the Fountain.', 20, null, 'auto', true, 36.00, 36.00, 'Fountain'),
+  ('b3010000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000001', 5, 'Stop 5', 'The middle belt star, seen from the Observatory.', 20, null, 'auto', true, 42.00, 48.00, 'Observatory')
 on conflict (id) do nothing;
 
 insert into public.accepted_answers (id, question_id, answer) values
@@ -295,11 +295,11 @@ insert into public.questions (
   id, section_id, parent_id, sort_order, title, prompt_md, points, max_attempts,
   check_mode, requires_answer, map_x, map_y, map_label
 ) values
-  ('b3020000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 1, 'Stop 1: Schedar', 'The bright heart of the queen, by the Chapel.', 20, null, 'auto', true, 60.00, 20.00, 'Chapel'),
-  ('b3020000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 2, 'Stop 2: Caph', 'A hand of the queen, at the Gymnasium.', 20, null, 'auto', true, 64.00, 30.00, 'Gymnasium'),
-  ('b3020000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 3, 'Stop 3: Ruchbah', 'The knee of the queen, by the Greenhouse.', 20, null, 'auto', true, 68.00, 22.00, 'Greenhouse'),
-  ('b3020000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 4, 'Stop 4: Segin', 'The far hand, over the Parking Lot.', 20, null, 'auto', true, 72.00, 32.00, 'Parking Lot'),
-  ('b3020000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 5, 'Stop 5: Navi', 'The variable star, from the Clock Tower.', 20, null, 'auto', true, 76.00, 24.00, 'Clock Tower')
+  ('b3020000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 1, 'Stop 1', 'The bright heart of the queen, by the Chapel.', 20, null, 'auto', true, 60.00, 20.00, 'Chapel'),
+  ('b3020000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 2, 'Stop 2', 'A hand of the queen, at the Gymnasium.', 20, null, 'auto', true, 64.00, 30.00, 'Gymnasium'),
+  ('b3020000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 3, 'Stop 3', 'The knee of the queen, by the Greenhouse.', 20, null, 'auto', true, 68.00, 22.00, 'Greenhouse'),
+  ('b3020000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 4, 'Stop 4', 'The far hand, over the Parking Lot.', 20, null, 'auto', true, 72.00, 32.00, 'Parking Lot'),
+  ('b3020000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000002', 5, 'Stop 5', 'The variable star, from the Clock Tower.', 20, null, 'auto', true, 76.00, 24.00, 'Clock Tower')
 on conflict (id) do nothing;
 
 insert into public.accepted_answers (id, question_id, answer) values
@@ -315,11 +315,11 @@ insert into public.questions (
   id, section_id, parent_id, sort_order, title, prompt_md, points, max_attempts,
   check_mode, requires_answer, map_x, map_y, map_label
 ) values
-  ('b3030000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 1, 'Stop 1: Deneb', 'The tail of the swan, above the Dorms.', 20, null, 'auto', true, 55.00, 60.00, 'Dorms'),
-  ('b3030000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 2, 'Stop 2: Sadr', 'The breast of the swan, by the Dining Hall.', 20, null, 'auto', true, 60.00, 66.00, 'Dining Hall'),
-  ('b3030000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 3, 'Stop 3: Gienah', 'A wing tip, at the Lake.', 20, null, 'auto', true, 65.00, 72.00, 'Lake'),
-  ('b3030000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 4, 'Stop 4: Albireo', 'The golden beak, on the Bridge.', 20, null, 'auto', true, 70.00, 66.00, 'Bridge'),
-  ('b3030000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 5, 'Stop 5: Delta Cygni', 'The other wing, from the Planetarium.', 20, null, 'auto', true, 75.00, 60.00, 'Planetarium')
+  ('b3030000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 1, 'Stop 1', 'The tail star, above the Dorms.', 20, null, 'auto', true, 55.00, 60.00, 'Dorms'),
+  ('b3030000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 2, 'Stop 2', 'The breast star, by the Dining Hall.', 20, null, 'auto', true, 60.00, 66.00, 'Dining Hall'),
+  ('b3030000-0000-4000-8000-000000000003', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 3, 'Stop 3', 'A wing tip, at the Lake.', 20, null, 'auto', true, 65.00, 72.00, 'Lake'),
+  ('b3030000-0000-4000-8000-000000000004', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 4, 'Stop 4', 'The golden beak, on the Bridge.', 20, null, 'auto', true, 70.00, 66.00, 'Bridge'),
+  ('b3030000-0000-4000-8000-000000000005', 'aa000000-0000-4000-8000-000000000003', 'b3000000-0000-4000-8000-000000000003', 5, 'Stop 5', 'The other wing, from the Planetarium.', 20, null, 'auto', true, 75.00, 60.00, 'Planetarium')
 on conflict (id) do nothing;
 
 insert into public.accepted_answers (id, question_id, answer) values

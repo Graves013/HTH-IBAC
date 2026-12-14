@@ -157,6 +157,8 @@ describe('mock admin verification feed', () => {
       message: 'Answer rejected - the team may try again.',
     })
 
+    // Keep the retry on the admin-review path this test covers.
+    await mockAdmin.updateQuestion(S1_QUESTION_2, { check_mode: 'admin', max_attempts: 2 })
     // The team retries with its last attempt.
     await signInTeam()
     await mockGame.submitAnswer(S1_QUESTION_2, 'eight')
@@ -327,7 +329,7 @@ describe('mock admin team progress and overrides (RF16)', () => {
       status: 'available',
       pending: true,
       attempts_used: 1,
-      max_attempts: 2,
+      max_attempts: null,
       points_awarded: 0,
       pointing_status: 'none',
       solved_at: null,
@@ -410,6 +412,8 @@ describe('mock admin team progress and overrides (RF16)', () => {
       decision: 'reject',
       note: 'Not it.',
     })
+    // Keep the second answer on the admin-review path this test covers.
+    await mockAdmin.updateQuestion(S1_QUESTION_2, { check_mode: 'admin', max_attempts: 2 })
     await signInTeam()
     await mockGame.submitAnswer(S1_QUESTION_2, 'eight')
     // Second pending answer; rejecting it exhausts the attempts.

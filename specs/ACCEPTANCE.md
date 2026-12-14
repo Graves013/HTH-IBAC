@@ -25,16 +25,15 @@ and `supabase/seed.sql` applied. Build and tests must pass at every phase.
 
 ### Section 1
 - [ ] The section shows 3-4 questions in a carousel, one card at a time.
-- [ ] A submission enters "pending", disables the input, and consumes one attempt.
-- [ ] Admin approval marks it solved, awards points, shows the time/place/object summary and locks the input.
-- [ ] Admin rejection shows the note; a second wrong attempt locks it as failed.
-- [ ] Attempts are enforced when the RPC is called directly, not only in the UI. **[supabase]**
+- [ ] A correct answer is auto-checked, marks the question solved, awards points, shows the time/place/object summary and locks the input.
+- [ ] A wrong answer shows feedback and never locks the question (unlimited attempts).
+- [ ] A finite limit configured in the editor still locks the question when exhausted, enforced server-side. **[supabase]**
 - [ ] The pointing CTA appears only after solving a pointing question; a request appears in the admin feed; approval adds the bonus once.
 
 ### Section 2
 - [ ] A hop is visible only after the previous hop is solved; solved hops stay readable.
-- [ ] A correct auto-checked answer unlocks the next hop; a wrong answer shows attempts left.
-- [ ] The second wrong answer locks the hop as failed.
+- [ ] A correct auto-checked answer unlocks the next hop.
+- [ ] Wrong answers never lock a hop (unlimited attempts) and show no attempts counter.
 - [ ] A no-answer hop completes with Continue.
 - [ ] The breadcrumb lists visited hops.
 
@@ -42,7 +41,7 @@ and `supabase/seed.sql` applied. Build and tests must pass at every phase.
 - [ ] Sub-questions unlock one at a time; only the next unsolved one is active.
 - [ ] The map icon opens the overlay; solving a sub-question reveals its point; lines connect revealed points in order.
 - [ ] The main answer input appears only after all sub-questions are solved.
-- [ ] Wrong answers do not lock (unlimited attempts).
+- [ ] Wrong answers never lock a question (unlimited attempts).
 - [ ] Solving all 3 main questions completes the section.
 
 ### Unlocks and realtime
@@ -83,22 +82,23 @@ and `supabase/seed.sql` applied. Build and tests must pass at every phase.
 
 ## 6. Manual end-to-end scripts
 
-**A - Section 1 with verification**
+**A - Section 1 with auto-check and pointing**
 1. Register team A with join code `HTH2027`. Open section 1.
-2. Submit a wrong answer (attempt 1). Reject it as admin with a note.
-3. Submit the correct answer (attempt 2). Approve it as admin.
-4. Team sees solved, points and the solution summary; pointing CTA appears on the pointing question.
+2. Submit a wrong answer: it stays available (unlimited attempts).
+3. Submit the correct answer (attempt 2): it solves instantly.
+4. Team sees points and the solution summary; the pointing CTA appears on the pointing question and an admin approves it in the feed.
 
 **B - Wiki hop chain**
 1. Register team B. Section 2 is locked.
 2. As admin, unlock section 2 for team B (override).
-3. Solve hop 1 and hop 2; wrong answers twice on hop 3 -> failed.
-4. Admin resets hop 3; team retries and finishes the chain.
+3. Solve hop 1 and hop 2; submit wrong answers on the next answered hop - the hop stays playable (unlimited attempts).
+4. Complete the Continue hop and finish the chain.
 
 **C - Constellation map**
 1. Enter section 3. Solve sub-question 1; open the map; one point is visible.
 2. Solve sub-question 2; a line now connects the two points.
-3. Solve all sub-questions; the main input appears; answer the constellation; the section completes.
+3. Submit wrong answers on a sub-question - it stays playable (unlimited attempts).
+4. Solve all sub-questions; the main input appears; answer the constellation; the section completes.
 
 **D - Security**
 1. With the anon key only, attempt to read `questions`, `accepted_answers`, `game_config` and another team's `progress` - all must fail.

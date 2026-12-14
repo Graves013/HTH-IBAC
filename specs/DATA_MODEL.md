@@ -67,7 +67,7 @@ The service-role key never leaves the Edge Functions.
 - `sort_order integer`
 - `title text`, `prompt_md text`
 - `points integer default 0`
-- `max_attempts integer` - null = unlimited (S3)
+- `max_attempts integer` - null = unlimited (all seeded sections; the editor may set a finite limit per question)
 - `check_mode text check in ('admin','auto')`
 - `requires_answer boolean default true` - false = Continue hop
 - `has_pointing_task boolean default false`, `pointing_bonus integer default 0`

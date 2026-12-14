@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getMockTeamSnapshot, mockAuth, resetMockAuth } from './auth.js'
-import { mockGame, resetMockGame, reviewMockSubmission } from './game.js'
-import { MOCK_SECTION_IDS } from './game-fixtures.js'
+import { MOCK_ACCEPTED_ANSWERS, mockGame, resetMockGame, reviewMockSubmission } from './game.js'
+import { MOCK_QUESTIONS, MOCK_SECTION_IDS, MOCK_STORY_PAGES } from './game-fixtures.js'
 
 const S1_QUESTION_2 = 'b1000000-0000-4000-8000-000000000002'
 const S2_HOP_2 = 'b2000000-0000-4000-8000-000000000002'
@@ -123,7 +123,7 @@ describe('mock game adapter contract', () => {
     })
     expect(second.status).toBe('pending')
     expect(second.attempts_used).toBe(1)
-    expect(second.max_attempts).toBe(2)
+    expect(second.max_attempts).toBeNull()
     expect(third.status).toBe('available')
     // Accepted answers never cross the read boundary.
     expect(JSON.stringify(content)).not.toMatch(/accepted_answers|normalized_answer/)
@@ -187,54 +187,50 @@ describe('mock game adapter contract', () => {
   })
 })
 
-describe('mock answer engine: S1 admin-checked flow', () => {
+describe('mock answer engine: S1 auto-checked flow', () => {
   beforeEach(async () => {
-    await signIn() // cassiopeia: q2 is seeded pending with one attempt used
+    await signIn() // cassiopeia: q2 still carries one seeded pending submission
   })
 
-  it('keeps a pending answer locked, shows the rejection note, then fails after the second attempt', async () => {
+  it('keeps the seeded pending answer locked, shows the rejection note, then auto-solves the next attempt', async () => {
     // The seeded pending submission locks the input.
     await expect(mockGame.submitAnswer(S1_QUESTION_2, 'another guess')).resolves.toMatchObject({
       result: 'locked',
       message: 'Your answer is waiting for an organizer to review it.',
-      attempts_left: 1,
+      attempts_left: null,
     })
 
     // An organizer rejects it: the attempt is consumed, the note is shown.
     expect(
       reviewMockSubmission(
         { teamId: 'demo-team-cassiopeia', questionId: S1_QUESTION_2 },
-        { decision: 'rejected', note: 'Use the number of minutes.' },
+        { decision: 'rejected', note: 'Name the place.' },
       ),
-    ).toMatchObject({ status: 'rejected', review_note: 'Use the number of minutes.' })
+    ).toMatchObject({ status: 'rejected', review_note: 'Name the place.' })
 
     let content = await mockGame.getSectionContent(MOCK_SECTION_IDS.s1)
     let question = content.questions.find((candidate) => candidate.id === S1_QUESTION_2)
     expect(question).toMatchObject({
       status: 'available',
       attempts_used: 1,
-      review_note: 'Use the number of minutes.',
+      review_note: 'Name the place.',
     })
 
-    // Second attempt queues another review, with no attempts left.
-    await expect(mockGame.submitAnswer(S1_QUESTION_2, '8 minutes')).resolves.toMatchObject({
-      result: 'pending',
-      attempts_left: 0,
-      points_awarded: 0,
+    // The second attempt is auto-checked: the correct answer solves at once.
+    await expect(mockGame.submitAnswer(S1_QUESTION_2, 'observatory')).resolves.toMatchObject({
+      result: 'solved',
+      attempts_left: null,
+      points_awarded: 100,
     })
 
-    reviewMockSubmission(
-      { teamId: 'demo-team-cassiopeia', questionId: S1_QUESTION_2 },
-      { decision: 'rejected', note: 'Still not it.' },
-    )
     content = await mockGame.getSectionContent(MOCK_SECTION_IDS.s1)
     question = content.questions.find((candidate) => candidate.id === S1_QUESTION_2)
-    expect(question).toMatchObject({ status: 'failed', attempts_used: 2 })
+    expect(question).toMatchObject({ status: 'solved', attempts_used: 2 })
 
-    await expect(mockGame.submitAnswer(S1_QUESTION_2, '8')).resolves.toMatchObject({
+    await expect(mockGame.submitAnswer(S1_QUESTION_2, 'the observatory')).resolves.toMatchObject({
       result: 'locked',
-      message: 'No attempts left - this question is locked.',
-      attempts_left: 0,
+      message: 'This question is already solved.',
+      attempts_left: null,
     })
   })
 
@@ -257,16 +253,32 @@ describe('mock answer engine: S1 admin-checked flow', () => {
   })
 })
 
-describe('mock answer engine: S2 two-strike lock and Continue', () => {
+describe('mock answer engine: S2 unlimited attempts and Continue', () => {
   beforeEach(async () => {
     await signIn('demo-andromeda', 'demo-password-1')
   })
 
-  it('locks a hop after the second wrong answer and keeps the chain blocked', async () => {
-    // Hop 2 has one attempt used in the seed: solve it to reach the rest stop.
+  it('never locks a hop on wrong answers and still completes the chain', async () => {
+    // Hop 2 has one attempt used in the seed: wrong answers do not lock it.
+    await expect(mockGame.submitAnswer(S2_HOP_2, 'nope')).resolves.toMatchObject({
+      result: 'wrong',
+      attempts_left: null,
+      points_awarded: 0,
+    })
+    await expect(mockGame.submitAnswer(S2_HOP_2, 'still nope')).resolves.toMatchObject({
+      result: 'wrong',
+      attempts_left: null,
+    })
+
+    const afterWrong = await mockGame.getSectionContent(MOCK_SECTION_IDS.s2)
+    expect(afterWrong.questions.find((question) => question.id === S2_HOP_2)).toMatchObject({
+      status: 'available',
+    })
+
+    // The correct answer still solves it and opens the rest stop.
     await expect(mockGame.submitAnswer(S2_HOP_2, 'spectrum')).resolves.toMatchObject({
       result: 'solved',
-      attempts_left: 0,
+      attempts_left: null,
       points_awarded: 50,
     })
 
@@ -281,18 +293,19 @@ describe('mock answer engine: S2 two-strike lock and Continue', () => {
       message: 'This hop is already completed.',
     })
 
-    // Hop 4 is fresh: two wrong answers lock it as failed.
-    const first = await mockGame.submitAnswer(S2_HOP_4, 'nope')
-    expect(first).toMatchObject({ result: 'wrong', attempts_left: 1, points_awarded: 0 })
-    expect(first.message).toBe('Not quite - try again.')
-
-    const second = await mockGame.submitAnswer(S2_HOP_4, 'still nope')
-    expect(second).toMatchObject({ result: 'wrong', attempts_left: 0, points_awarded: 0 })
-    expect(second.message).toContain('no attempts left')
+    // Hop 4 is fresh: two wrong answers leave it available.
+    await expect(mockGame.submitAnswer(S2_HOP_4, 'nope')).resolves.toMatchObject({
+      result: 'wrong',
+      attempts_left: null,
+      points_awarded: 0,
+    })
+    await expect(mockGame.submitAnswer(S2_HOP_4, 'still nope')).resolves.toMatchObject({
+      result: 'wrong',
+      attempts_left: null,
+    })
 
     await expect(mockGame.submitAnswer(S2_HOP_4, 'zenith')).resolves.toMatchObject({
-      result: 'locked',
-      attempts_left: 0,
+      result: 'solved',
     })
 
     const content = await mockGame.getSectionContent(MOCK_SECTION_IDS.s2)
@@ -300,7 +313,7 @@ describe('mock answer engine: S2 two-strike lock and Continue', () => {
       'solved',
       'solved',
       'solved',
-      'failed',
+      'solved',
     ])
   })
 
@@ -328,11 +341,11 @@ describe('mock answer engine: S3 unlimited attempts', () => {
     })
     const teamId = 'mock-team-team-vega'
 
-    // Section 1: three admin-checked questions, approved one by one.
+    // Section 1: auto-checked, so each correct answer solves at once.
     const s1 = await mockGame.getSectionContent(MOCK_SECTION_IDS.s1)
-    for (const question of s1.questions) {
-      await mockGame.submitAnswer(question.id, 'an answer')
-      reviewMockSubmission({ teamId, questionId: question.id }, { decision: 'approved' })
+    const s1Answers = ['8 minutes', 'observatory', 'compass']
+    for (const [index, question] of s1.questions.entries()) {
+      await mockGame.submitAnswer(question.id, s1Answers[index])
     }
 
     // Section 2: the four-hop chain.
@@ -419,5 +432,33 @@ describe('mock answer engine: pointing', () => {
     const state = await mockGame.getTeamState()
     // 100 for the solve + 25 approved pointing bonus.
     expect(state.totals.points).toBe(125)
+  })
+})
+
+describe('seed content: no literal answer spoilers', () => {
+  function normalize(text) {
+    return String(text ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  }
+
+  it('question and story text never contains one of its own accepted answers', () => {
+    for (const question of MOCK_QUESTIONS) {
+      const storyText = MOCK_STORY_PAGES
+        .filter((page) => page.question_id === question.id)
+        .flatMap((page) => [page.title, page.body_md])
+      const haystack = normalize([question.title, question.prompt_md, ...storyText].join(' '))
+
+      for (const alias of MOCK_ACCEPTED_ANSWERS[question.id] ?? []) {
+        const normalized = normalize(alias)
+        if (normalized.length < 4) continue
+        const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        expect(
+          haystack,
+          `${question.id} leaks its own answer "${alias}"`,
+        ).not.toMatch(new RegExp(`(^| )${escaped}( |$)`))
+      }
+    }
   })
 })

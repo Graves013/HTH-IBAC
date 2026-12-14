@@ -93,8 +93,8 @@ describe('v3 UI abuse: huge/pasted answers (SPEC 9: paste or typed, whitespace i
     const content = await game.getSectionContent(MOCK_SECTION_IDS.s1)
     const q = content.questions.find((x) => x.id === S1_Q1)
     expect(q.attempts_used).toBe(1)
-    expect(q.status).toBe('pending') // S1 admin-checked: queued, not crashed
-    expect(document.querySelector('[data-live-region]')?.textContent).toContain('organizer')
+    expect(q.status).toBe('available') // S1 auto-checked: a wrong paste costs one attempt, no crash
+    expect(document.querySelector('[data-live-region]')?.textContent).toContain('Not quite')
   })
 
   it('a blank UI submit is refused locally and consumes no attempt', async () => {

@@ -72,17 +72,17 @@ describe('v3 hostile normalization through the engine (auto-checked S2)', () => 
     const { teamId } = await freshTeam()
     await unlock(teamId, S2)
     const r = await mockGame.submitAnswer(S2_HOP_1, 'paralla٨')
-    expect(r).toMatchObject({ result: 'wrong', attempts_left: 1 })
+    expect(r).toMatchObject({ result: 'wrong', attempts_left: null })
     const r2 = await mockGame.submitAnswer(S2_HOP_1, 'parallaxes') // fuzzy plural: no match
-    expect(r2).toMatchObject({ result: 'wrong', attempts_left: 0 })
-    expect(await questionOf(S2, S2_HOP_1)).toMatchObject({ status: 'failed', attempts_used: 2 })
+    expect(r2).toMatchObject({ result: 'wrong', attempts_left: null })
+    expect(await questionOf(S2, S2_HOP_1)).toMatchObject({ status: 'available', attempts_used: 2 })
   })
 
   it('a 10k-char wrong answer consumes exactly one attempt; 10k-char decorated correct answer solves', async () => {
     const a = await freshTeam()
     await unlock(a.teamId, S2)
     await expect(mockGame.submitAnswer(S2_HOP_1, 'x'.repeat(10_000))).resolves.toMatchObject({
-      result: 'wrong', attempts_left: 1,
+      result: 'wrong', attempts_left: null,
     })
     expect(await questionOf(S2, S2_HOP_1)).toMatchObject({ attempts_used: 1 })
 
@@ -138,7 +138,7 @@ describe('v3 hostile lock states: solved / failed / pending / invisible / locked
   it('pending (seeded cassiopeia Q2) stays locked and consumes nothing further', async () => {
     await mockAuth.login({ username: 'demo-cassiopeia', password: 'demo-password-2' })
     await expect(mockGame.submitAnswer(S1_Q2, 'observatory')).resolves.toMatchObject({
-      result: 'locked', attempts_left: 1,
+      result: 'locked', attempts_left: null,
     })
     expect(await questionOf(S1, S1_Q2)).toMatchObject({ status: 'pending', attempts_used: 1 })
   })
@@ -150,14 +150,17 @@ describe('v3 hostile lock states: solved / failed / pending / invisible / locked
     expect((await mockGame.getTeamState()).totals).toEqual(before)
   })
 
-  it('failed questions reject even the correct answer (andromeda hop 2 driven to failed)', async () => {
-    await mockAuth.login({ username: 'demo-andromeda', password: 'demo-password-1' })
-    // Seeded: hop2 attempts_used=1 available. One more wrong -> failed.
-    await expect(mockGame.submitAnswer(S2_HOP_2, 'nope')).resolves.toMatchObject({ result: 'wrong', attempts_left: 0 })
-    await expect(mockGame.submitAnswer(S2_HOP_2, 'spectrum')).resolves.toMatchObject({
+  it('failed questions reject even the correct answer (finite limit configured in the editor)', async () => {
+    const { teamId } = await freshTeam()
+    await unlock(teamId, S3)
+    await mockAdmin.login({ accessKey: MOCK_ADMIN_KEY })
+    await mockAdmin.updateQuestion(S3_CHILD_1, { max_attempts: 2 })
+    await expect(mockGame.submitAnswer(S3_CHILD_1, 'nope')).resolves.toMatchObject({ result: 'wrong', attempts_left: 1 })
+    await expect(mockGame.submitAnswer(S3_CHILD_1, 'still nope')).resolves.toMatchObject({ result: 'wrong', attempts_left: 0 })
+    await expect(mockGame.submitAnswer(S3_CHILD_1, 'betelgeuse')).resolves.toMatchObject({
       result: 'locked', attempts_left: 0,
     })
-    expect(await questionOf(S2, S2_HOP_2)).toMatchObject({ status: 'failed', attempts_used: 2 })
+    expect(await questionOf(S3, S3_CHILD_1)).toMatchObject({ status: 'failed', attempts_used: 2 })
   })
 
   it('invisible next hop and locked section reject correct answers, consuming nothing', async () => {
@@ -202,25 +205,29 @@ describe('v3 hostile concurrency: double submits (Promise.all, same tick)', () =
   })
 
   it('admin question: two concurrent submits -> one pending, one locked, exactly one pending submission', async () => {
-    await freshTeam()
-    const results = await Promise.all([
-      mockGame.submitAnswer(S1_Q1, '8 minutes'),
-      mockGame.submitAnswer(S1_Q1, '8 minutes'),
-    ])
-    expect(results.map((r) => r.result).sort()).toEqual(['locked', 'pending'])
-    expect(await questionOf(S1, S1_Q1)).toMatchObject({ attempts_used: 1 })
-    expect(getMockPendingSubmissions().filter((s) => s.question_id === S1_Q1)).toHaveLength(1)
-  })
-
-  it('two concurrent wrong auto submits consume exactly the two real attempts and fail the hop', async () => {
     const { teamId } = await freshTeam()
     await unlock(teamId, S2)
+    await mockAdmin.login({ accessKey: MOCK_ADMIN_KEY })
+    await mockAdmin.updateQuestion(S2_HOP_1, { check_mode: 'admin' })
+
     const results = await Promise.all([
-      mockGame.submitAnswer(S2_HOP_1, 'nope-1'),
-      mockGame.submitAnswer(S2_HOP_1, 'nope-2'),
+      mockGame.submitAnswer(S2_HOP_1, 'parallax'),
+      mockGame.submitAnswer(S2_HOP_1, 'parallax'),
+    ])
+    expect(results.map((r) => r.result).sort()).toEqual(['locked', 'pending'])
+    expect(await questionOf(S2, S2_HOP_1)).toMatchObject({ attempts_used: 1 })
+    expect(getMockPendingSubmissions().filter((s) => s.question_id === S2_HOP_1)).toHaveLength(1)
+  })
+
+  it('two concurrent wrong auto submits each consume one attempt and do not lock', async () => {
+    const { teamId } = await freshTeam()
+    await unlock(teamId, S3)
+    const results = await Promise.all([
+      mockGame.submitAnswer(S3_CHILD_1, 'nope-1'),
+      mockGame.submitAnswer(S3_CHILD_1, 'nope-2'),
     ])
     expect(results.map((r) => r.result).sort()).toEqual(['wrong', 'wrong'])
-    expect(await questionOf(S2, S2_HOP_1)).toMatchObject({ status: 'failed', attempts_used: 2 })
+    expect(await questionOf(S3, S3_CHILD_1)).toMatchObject({ status: 'available', attempts_used: 2 })
   })
 })
 
@@ -238,15 +245,34 @@ describe('v3 hostile S3 sequencing (SPEC 6.4)', () => {
     expect(main.answer_available).toBe(false)
   })
 
-  it('solving children in order then the main works; unlimited wrong attempts never lock a child', async () => {
+  it('never locks a child on wrong answers', async () => {
     const { teamId } = await freshTeam()
     await unlock(teamId, S3)
-    for (let i = 0; i < 5; i += 1) {
-      await expect(mockGame.submitAnswer(S3_CHILD_1, `wrong-${i}`)).resolves.toMatchObject({
-        result: 'wrong', attempts_left: null,
+    await expect(mockGame.submitAnswer(S3_CHILD_1, 'wrong-1')).resolves.toMatchObject({
+      result: 'wrong', attempts_left: null,
+    })
+    await expect(mockGame.submitAnswer(S3_CHILD_1, 'wrong-2')).resolves.toMatchObject({
+      result: 'wrong', attempts_left: null,
+    })
+    expect(await questionOf(S3, S3_CHILD_1)).toMatchObject({ status: 'available', attempts_used: 2 })
+  })
+
+  it('solving every child in order makes the main answer available', async () => {
+    const { teamId } = await freshTeam()
+    await unlock(teamId, S3)
+    const childIds = [1, 2, 3, 4, 5].map(
+      (n) => `b3010000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    )
+    const answers = ['betelgeuse', 'rigel', 'bellatrix', 'saiph', 'alnilam']
+    for (const [index, childId] of childIds.entries()) {
+      await expect(mockGame.submitAnswer(childId, answers[index])).resolves.toMatchObject({
+        result: 'solved',
       })
     }
-    expect(await questionOf(S3, S3_CHILD_1)).toMatchObject({ status: 'available', attempts_used: 5 })
+    expect(await questionOf(S3, S3_MAIN_1)).toMatchObject({ answer_available: true })
+    await expect(mockGame.submitAnswer(S3_MAIN_1, 'orion')).resolves.toMatchObject({
+      result: 'solved',
+    })
   })
 })
 
@@ -266,9 +292,8 @@ describe('v3 hostile Continue hops (SPEC 6.3)', () => {
 })
 
 describe('v3 hostile pointing (SPEC 6.2, DATA_MODEL 6.2)', () => {
-  async function solveS1Q2(teamId) {
+  async function solveS1Q2() {
     await mockGame.submitAnswer(S1_Q2, 'observatory')
-    reviewMockSubmission({ teamId, questionId: S1_Q2, kind: 'answer' }, { decision: 'approved' })
     expect(await questionOf(S1, S1_Q2)).toMatchObject({ status: 'solved' })
   }
 
@@ -276,7 +301,7 @@ describe('v3 hostile pointing (SPEC 6.2, DATA_MODEL 6.2)', () => {
     const { teamId } = await freshTeam()
     await expect(mockGame.requestPointing(S1_Q2)).resolves.toMatchObject({ result: 'locked' })
 
-    await solveS1Q2(teamId)
+    await solveS1Q2()
     const pair = await Promise.all([mockGame.requestPointing(S1_Q2), mockGame.requestPointing(S1_Q2)])
     expect(pair.map((r) => r.result).sort()).toEqual(['locked', 'pending'])
     await expect(mockGame.requestPointing(S1_Q2)).resolves.toMatchObject({ result: 'locked' })
@@ -291,7 +316,7 @@ describe('v3 hostile pointing (SPEC 6.2, DATA_MODEL 6.2)', () => {
 
   it('after an admin rejection the team may re-request (matches SQL: only pending/approved block)', async () => {
     const { teamId } = await freshTeam()
-    await solveS1Q2(teamId)
+    await solveS1Q2()
     await mockGame.requestPointing(S1_Q2)
     reviewMockSubmission({ teamId, questionId: S1_Q2, kind: 'pointing' }, { decision: 'rejected', note: 'Not yet.' })
     expect(await questionOf(S1, S1_Q2)).toMatchObject({ pointing_status: 'rejected' })
@@ -303,7 +328,6 @@ describe('v3 hostile pointing (SPEC 6.2, DATA_MODEL 6.2)', () => {
   it('pointing on a non-pointing solved question and on a solved S3 child are locked', async () => {
     const { teamId } = await freshTeam()
     await mockGame.submitAnswer(S1_Q1, '8 minutes')
-    reviewMockSubmission({ teamId, questionId: S1_Q1, kind: 'answer' }, { decision: 'approved' })
     await expect(mockGame.requestPointing(S1_Q1)).resolves.toMatchObject({ result: 'locked' })
 
     await unlock(teamId, S3)
@@ -312,21 +336,19 @@ describe('v3 hostile pointing (SPEC 6.2, DATA_MODEL 6.2)', () => {
   })
 })
 
-describe('v3 hostile admin-reject exhaustion (SPEC 6.1, ACCEPTANCE 3)', () => {
-  it('second rejection with no attempts left marks failed; further submits locked at 0', async () => {
-    const { teamId } = await freshTeam()
+describe('v3 hostile attempt exhaustion (SPEC 6.1, ACCEPTANCE 2)', () => {
+  it('wrong answers never exhaust an unlimited question; the correct answer still solves', async () => {
+    await freshTeam()
     await mockGame.submitAnswer(S1_Q3, 'first guess')
-    reviewMockSubmission({ teamId, questionId: S1_Q3, kind: 'answer' }, { decision: 'rejected', note: 'No.' })
     expect(await questionOf(S1, S1_Q3)).toMatchObject({ status: 'available', attempts_used: 1 })
 
     await mockGame.submitAnswer(S1_Q3, 'second guess')
-    reviewMockSubmission({ teamId, questionId: S1_Q3, kind: 'answer' }, { decision: 'rejected', note: 'Still no.' })
-    expect(await questionOf(S1, S1_Q3)).toMatchObject({ status: 'failed', attempts_used: 2 })
+    expect(await questionOf(S1, S1_Q3)).toMatchObject({ status: 'available', attempts_used: 2 })
 
     await expect(mockGame.submitAnswer(S1_Q3, 'compass')).resolves.toMatchObject({
-      result: 'locked', attempts_left: 0,
+      result: 'solved',
     })
-    expect((await mockGame.getTeamState()).totals.points).toBe(0)
+    expect((await mockGame.getTeamState()).totals.points).toBe(100)
   })
 })
 

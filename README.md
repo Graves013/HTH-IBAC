@@ -4,7 +4,7 @@
 
 **Hunting the Heavens 2027** is a campus puzzle hunt run by **IBAC, the Astronomy Club of IISER Bhopal**. Teams play across the campus on their phones, solving three sections in order:
 
-1. **Section 1 — Time, Place, Object:** riddles whose answers are checked by organizers; each solved question reveals a time, a place, and an object. Some questions carry an optional telescope-pointing task for bonus points.
+1. **Section 1 — Time, Place, Object:** riddles with auto-checked answers; each solved question reveals a time, a place, and an object. Some questions carry an optional telescope-pointing task for bonus points.
 2. **Section 2 — The Wiki Hop:** a sequential chain of story hops where each answer unlocks the next page.
 3. **Section 3 — The Constellation Chase:** sub-questions tied to real campus locations; solving them reveals points on the campus map and draws constellations, until the team names each constellation.
 

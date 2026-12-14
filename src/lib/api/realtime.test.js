@@ -166,11 +166,15 @@ describe('mock game emits realtime hints', () => {
     expect(events.map((event) => event.type)).toContain('progress')
 
     events.length = 0
+    // Q2 still carries the seeded pending submission; approving it is the
+    // review path that emits submission + progress hints.
     reviewMockSubmission(
-      { teamId: TEAM, questionId: Q3, kind: 'answer' },
+      { teamId: TEAM, questionId: Q2, kind: 'answer' },
       { decision: 'approved' },
     )
-    expect(events.map((event) => event.type)).toEqual(['submission', 'progress'])
+    expect(events.map((event) => event.type)).toEqual(
+      expect.arrayContaining(['submission', 'progress']),
+    )
   })
 
   it('emits a section unlock when the last main question is solved', async () => {
@@ -402,6 +406,10 @@ describe('mock admin emitter', () => {
 
 describe('mock stores emit admin hints', () => {
   it('emits feed/overview INSERT on a pending submit and hints on review', async () => {
+    // Flip Q3 back to admin-checked so the submit queues a pending row; the
+    // seeded S1 content is auto-checked now.
+    await mockAdmin.login({ accessKey: MOCK_ADMIN_KEY })
+    await mockAdmin.updateQuestion(Q3, { check_mode: 'admin' })
     await mockAuth.login({ username: 'demo-cassiopeia', password: 'demo-password-2' })
     const feed = []
     const overview = []

@@ -5,6 +5,7 @@
 | `../supabase_schema.sql` | Tables, constraints, indexes, views, `is_admin()`, registration RPCs, game read RPCs, answer engine RPCs, admin RPCs and audit, content validation/storage/audit triggers, RLS policies, grants, realtime publication |
 | `seed.sql` | Placeholder game content: config, 3 sections, 25 questions, answers, story, map points |
 | `seed-demo.sql` | Optional staging-only partial progress for two demo teams |
+| `content-rules-update.sql` | One-off update for an existing database: S1 auto-check, unlimited attempts, de-spoilered seed text |
 | `README.md` | This file: how to apply and how to verify |
 
 The schema targets **Supabase Postgres**: it references `auth.users`, `auth.jwt()`
@@ -30,6 +31,18 @@ With the Supabase CLI, `supabase db reset` applies migrations and then runs
 `supabase_schema.sql` with psql or the SQL editor and run `supabase/seed.sql`
 after it. Run `seed-demo.sql` only on staging, after the two demo teams
 have registered (see the header of that file). Never run either seed in production.
+
+On an existing deployment, apply content-rule changes with
+`content-rules-update.sql` instead of re-seeding (the seed keeps existing rows):
+
+```bash
+psql "$SUPABASE_DB_URL" -f supabase/content-rules-update.sql
+```
+
+It is idempotent and only rewrites seed text that is still unchanged, so real
+puzzles edited in the admin app are preserved. Its final report lists any
+question that still needs an accepted answer or still contains a literal
+spoiler.
 
 Everything below can be pasted into the Supabase SQL editor (run as `postgres`)
 or into `psql`.

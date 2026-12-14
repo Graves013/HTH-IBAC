@@ -177,7 +177,7 @@ every ticket belongs to a vertical epic.
 ### T08 - Answer engine backend
 `BE` | **Blockers:** T06
 **Read first:** `specs/DATA_MODEL.md` (5-6), `specs/SPEC.md` (6.1-6.5), `specs/ACCEPTANCE.md` (2)
-**Build:** `submit_answer`, `complete_story_hop`, `request_pointing`, SQL normalization, attempt state machine, auto-check for S2/S3, pending submissions for S1, rejection notes, failed state, pointing bonus, section completion and next unlock, points.
+**Build:** `submit_answer`, `complete_story_hop`, `request_pointing`, SQL normalization, attempt state machine, auto-check for every section, pending submissions for admin-checked content and pointing, rejection notes, failed state, pointing bonus, section completion and next unlock, points.
 **Out:** admin review (T13).
 **Done when:**
 - [ ] Every state transition in `SPEC.md` 6.1 is enforced when the RPC is called directly.
@@ -192,8 +192,8 @@ every ticket belongs to a vertical epic.
 **Build:** Answer submission, attempts meter, pending/solved/failed feedback (`aria-live`), review notes, pointing CTA, story Continue, progress strip. Mock adapter implements the same state machine via `game-logic.js`.
 **Out:** map overlay, realtime.
 **Done when:**
-- [ ] S1 pending flow, rejection note and lock after two attempts work.
-- [ ] S2 locks after two wrong answers; S3 never locks; S3 main input appears after all children.
+- [ ] S1 auto-checks the answer.
+- [ ] S1/S2/S3 never lock on wrong answers (unlimited attempts by default); S3 main input appears after all children.
 - [ ] No double submit; input disabled while pending.
 - [ ] `game-logic.js` unit tests cover normalization, attempts, unlocks and points.
 - [ ] The same scenario passes in mock mode and against Supabase.

@@ -85,7 +85,7 @@ Full-screen overlay with the modified campus map, revealed location markers, and
 ### 6.1 Global rules
 
 - **Unlock order:** section 1 is unlocked at registration. A section unlocks when every active main question in the previous section is solved. Admin can override per team.
-- **Attempts:** consumed on every answer submission, correct or wrong. Defaults: S1 = 2, S2 = 2, S3 = unlimited.
+- **Attempts:** consumed on every answer submission, correct or wrong. Every seeded question is unlimited (`max_attempts` null); the content editor can still set a finite limit per question.
 - **Locking:** the input locks on a correct answer or when attempts are exhausted. A pending admin review also locks the input until reviewed.
 - **Admin verification:** a rejected answer shows the review note; the attempt is already consumed. If attempts remain, the team may try again.
 - **Scoring:** each solved question awards its points. An approved pointing check adds its bonus. Points are awarded once per question.
@@ -95,21 +95,21 @@ Full-screen overlay with the modified campus map, revealed location markers, and
 ### 6.2 Section 1 - Time, Place, Object
 
 - 3-4 main questions, all shown in a carousel once the section is unlocked.
-- Admin-checked answers. 2 attempts per question.
+- Auto-checked answers (accepted-answer aliases). Unlimited attempts.
 - Each question resolves to a time, a place and an object. This solution summary is shown after the question is solved.
 - Questions flagged with a pointing task (🔭): after solving, the team can request a pointing check. An admin approves it in the feed and the bonus is awarded.
 
 ### 6.3 Section 2 - The Wiki Hop
 
 - Sequential chain of hops. Hop N is visible only after hop N-1 is solved; solved hops stay readable.
-- Auto-checked answers, 2 attempts per question.
+- Auto-checked answers, unlimited attempts.
 - Hops without an answer use a Continue button that marks them complete.
 - Breadcrumb shows the visited trail.
 
 ### 6.4 Section 3 - The Constellation Chase
 
 - 3 main questions, each with 5-7 sub-questions. Sub-questions are sequential within their main question.
-- Unlimited attempts. Auto-checked.
+- Auto-checked. Unlimited attempts.
 - Each sub-question is tied to a campus location; solving it reveals that point on the map. Connecting a main question's points in order draws its constellation.
 - The main question's answer input appears only after all its sub-questions are solved. The answer is a constellation name.
 - Section completes when all 3 main questions are solved.
@@ -160,7 +160,7 @@ Content edits are live immediately; no redeploy.
 | Build scope | Full PRD, built in phases |
 | Team accounts | Join-code registration, username + password |
 | Admin access | Supabase Edge Function validates the access key |
-| Answer checking | S1 admin-verified; S2 and S3 auto-checked |
+| Answer checking | Auto-checked in all three sections; pointing tasks and admin overrides stay manual |
 | Matching | Normalized exact match against alias list |
 | Content | Placeholder seed content; real puzzles entered via admin |
 | Devices | Mobile-first, responsive |

@@ -85,12 +85,12 @@ afterEach(() => {
 })
 
 describe('RF09 parity with the real mock adapter', () => {
-  it('S1 (cassiopeia): seeded pending -> mock rejection note -> second attempt -> rejected to failed', async () => {
+  it('S1 (cassiopeia): seeded pending -> mock rejection note -> auto-checked wrong answer stays available', async () => {
     await mockAuth.login({ username: 'demo-cassiopeia', password: 'demo-password-2' })
     const { cleanup } = mountPlay(MOCK_SECTION_IDS.s1)
     await flush()
 
-    // Seed: Q2 has one pending submission (attempt consumed), input locked.
+    // Seed: Q2 still carries one pending submission (attempt consumed), input locked.
     expect(document.querySelector('[data-question-card]')?.getAttribute('data-question-id')).toBe(Q2)
     expect(document.querySelector('[data-question-card]').getAttribute('data-status')).toBe('pending')
     expect(answerInput(Q2).disabled).toBe(true)
@@ -105,28 +105,19 @@ describe('RF09 parity with the real mock adapter', () => {
     await flush()
     expect(answerInput(Q2).disabled).toBe(false)
     expect(document.querySelector('[data-review-note]').textContent).toContain('name the place')
-    expect(document.querySelector('[data-attempts-meter]').textContent).toContain('1 attempt left')
+    expect(document.querySelector('[data-attempts-meter]').textContent).toContain('Unlimited attempts')
 
-    // Second (final) attempt goes pending in the real mock engine.
+    // The next attempt is auto-checked; with unlimited attempts a wrong
+    // answer never locks the question.
     submitForm(Q2, 'definitely not the place')
     await flush()
-    expect(liveText()).toContain('An organizer is checking your answer.')
-    expect(answerInput(Q2).disabled).toBe(true)
-    expect(document.querySelector('[data-attempts-meter]').textContent).toContain('No attempts left')
-
-    reviewMockSubmission(
-      { teamId: 'demo-team-cassiopeia', questionId: Q2, kind: 'answer' },
-      { decision: 'rejected', note: 'Parity note: still not the place.' },
-    )
-    await cleanup.refetchSection()
-    await flush()
-    expect(document.querySelector('[data-question-card]').getAttribute('data-status')).toBe('failed')
-    expect(document.querySelector('[data-review-note]').textContent).toContain('still not the place')
-    expect(answerInput(Q2).disabled).toBe(true)
+    expect(liveText()).toMatch(/not quite/i)
+    expect(answerInput(Q2).disabled).toBe(false)
+    expect(document.querySelector('[data-question-card]').getAttribute('data-status')).toBe('available')
 
     const content = await game.getSectionContent(MOCK_SECTION_IDS.s1)
     expect(content.questions.find((q) => q.id === Q2)).toMatchObject({
-      status: 'failed', attempts_used: 2,
+      status: 'available', attempts_used: 2,
     })
   })
 
@@ -170,15 +161,10 @@ describe('RF09 parity with the real mock adapter', () => {
       password: 'password123',
     })
 
-    // Seed progress through the real mock "server" (admin-checked S1 needs
-    // reviews; S2 auto-checks + Continue), exactly as an organizer would.
+    // Seed progress through the real mock "server" (S1/S2 auto-check, S2 has
+    // the Continue hop), exactly as a team would play it.
     for (const questionId of [Q1, Q2, Q3]) {
       await game.submitAnswer(questionId, MOCK_ACCEPTED_ANSWERS[questionId][0])
-      // teamId matters: demo-cassiopeia also holds a pending Q2 submission.
-      reviewMockSubmission(
-        { teamId: 'mock-team-parity-team', questionId, kind: 'answer' },
-        { decision: 'approved' },
-      )
     }
     await game.submitAnswer('b2000000-0000-4000-8000-000000000001', MOCK_ACCEPTED_ANSWERS['b2000000-0000-4000-8000-000000000001'][0])
     await game.submitAnswer(HOP_2, MOCK_ACCEPTED_ANSWERS[HOP_2][0])
