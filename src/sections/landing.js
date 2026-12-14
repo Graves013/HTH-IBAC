@@ -730,7 +730,7 @@ export function renderLanding(root, options = {}) {
         links: [
           {
             label: 'IBAC — Astronomy Club',
-            href: 'https://sites.google.com/view/astronomyiiserb/home',
+            href: 'https://iiserb-astronomy-club.vercel.app/',
             attrs: { target: '_blank', rel: 'noopener noreferrer' },
           },
           { label: 'Join the hunt', href: '#team-access' },

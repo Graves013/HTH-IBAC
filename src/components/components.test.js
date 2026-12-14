@@ -365,7 +365,7 @@ describe('site footer', () => {
     expect(headings).toEqual(['Explore', 'The club'])
     expect(footer.textContent).toContain('All rights reserved.')
     const clubLink = [...footer.querySelectorAll('a')].find((a) => a.textContent === 'IBAC — Astronomy Club')
-    expect(clubLink?.getAttribute('href')).toBe('https://sites.google.com/view/astronomyiiserb/home')
+    expect(clubLink?.getAttribute('href')).toBe('https://iiserb-astronomy-club.vercel.app/')
     expect(clubLink?.getAttribute('target')).toBe('_blank')
     expect(clubLink?.getAttribute('rel')).toBe('noopener noreferrer')
   })
